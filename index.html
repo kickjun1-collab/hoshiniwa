@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>星庭</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="星庭"><meta name="theme-color" content="#020308">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/180.png">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;align-content:end;background:#020308 url(gate.jpg) center/cover no-repeat;color:#f3ead8;font:16px/1.7 "Hiragino Mincho ProN","Yu Mincho",serif}main{background:linear-gradient(#02030800,#020308e0 90px);padding:110px 28px calc(env(safe-area-inset-bottom,0px) + 40px)}form{max-width:420px;margin:auto;display:grid;gap:14px}p{margin:0}input,button{font:inherit;font-size:18px;min-height:52px;border-radius:2px;border:1px solid #f3ead855;padding:0 16px;width:100%}input{background:#0a0d1acc;color:#f3ead8}button{background:#f3ead8;color:#0a0d1a}button:disabled{opacity:.6}#m{min-height:1.7em;font-size:15px;color:#e8c27a}.auto input,.auto button,.auto .ask{display:none}</style></head><body>
+<main><form id="f"><p class="ask">合言葉を入れてください。最初の1回だけです。</p><input id="k" aria-label="合言葉" placeholder="合言葉" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"><button id="b">ひらく</button><p id="m" role="status"></p></form></main>
+<script>{
+const V='99f2a36cbb',KEY='hoshi.pass',$=i=>document.getElementById(i),say=t=>$('m').textContent=t,norm=s=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'');
+const get=()=>{try{return localStorage.getItem(KEY)}catch{return null}},base=location.href.split(/[?#]/)[0].replace(/[^/]*$/,'');
+async function open_(pass){
+ if(!('serviceWorker'in navigator))throw Error('この画面では開けません。Safari か Chrome で開いてください。');
+ await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;
+ const r=await fetch('game.bin?'+V);if(!r.ok)throw Error('読み込めませんでした。電波のある所で開き直してください。');
+ const d=new Uint8Array(await r.arrayBuffer()),raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(pass)),'PBKDF2',false,['deriveKey']),key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:600000},raw,{name:'AES-GCM',length:256},false,['decrypt']);
+ let o;try{o=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},key,d.slice(28)))}catch{const e=Error('合言葉がちがうようです。');e.bad=1;throw e}
+ const n=new DataView(o.buffer).getUint32(0),head=JSON.parse(new TextDecoder().decode(o.slice(4,4+n))),A='hoshi-app-'+V,c=await caches.open(A);let p=4+n;
+ for(const[f,t,l]of head){await c.put(base+f,new Response(o.slice(p,p+l),{headers:{'content-type':t}}));p+=l}/* play.html は最後 */
+ for(const k of await caches.keys())if(k.startsWith('hoshi-app-')&&k!==A)await caches.delete(k);
+ try{localStorage.setItem(KEY,pass)}catch{}location.replace('./')}
+async function go(p,auto){document.body.classList.toggle('auto',!!auto);$('b').disabled=true;say('庭をひらいています…');try{await open_(p)}catch(e){document.body.classList.remove('auto');if(e.bad)try{localStorage.removeItem(KEY)}catch{}say(e.message||'開けませんでした。');$('b').disabled=false}}
+$('f').addEventListener('submit',e=>{e.preventDefault();norm($('k').value)?go($('k').value):say('合言葉を入れてください。')});
+const h=decodeURIComponent(location.hash.slice(1));if(h){$('k').value=h;go(h,1)}else if(get())go(get(),1);
+}</script></body></html>
