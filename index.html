@@ -5,7 +5,7 @@
 <style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;align-content:end;background:#020308 url(gate.jpg) center/cover no-repeat;color:#f3ead8;font:16px/1.7 "Hiragino Mincho ProN","Yu Mincho",serif}main{background:linear-gradient(#02030800,#020308e0 90px);padding:110px 28px calc(env(safe-area-inset-bottom,0px) + 40px)}form{max-width:420px;margin:auto;display:grid;gap:14px}p{margin:0}input,button{font:inherit;font-size:18px;min-height:52px;border-radius:2px;border:1px solid #f3ead855;padding:0 16px;width:100%}input{background:#0a0d1acc;color:#f3ead8}button{background:#f3ead8;color:#0a0d1a}button:disabled{opacity:.6}#m{min-height:1.7em;font-size:15px;color:#e8c27a}.auto input,.auto .ask,.load button,progress{display:none}.load progress{display:block}progress{appearance:none;-webkit-appearance:none;width:100%;height:4px;border:0;background:#f3ead833}progress::-webkit-progress-bar{background:#f3ead833}progress::-webkit-progress-value{background:#e8c27a}progress::-moz-progress-bar{background:#e8c27a}body::before{content:"";position:fixed;inset:0;background:#020308a6}main{position:relative}</style></head><body>
 <main><form id="f"><p class="ask">合言葉を入れてください。最初の1回だけです。</p><input id="k" aria-label="合言葉" placeholder="合言葉" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"><button id="b">ひらく</button><progress id="p" max="1" value="0" aria-label="読み込み"></progress><p id="m" role="status"></p></form></main>
 <script>{
-const V='985cf72f50',KEY='hoshi.pass',$=i=>document.getElementById(i),say=t=>$('m').textContent=t,norm=s=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'');
+const V='9d1ee3e3f9',KEY='hoshi.pass',$=i=>document.getElementById(i),say=t=>$('m').textContent=t,norm=s=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'');
 const get=()=>{try{return localStorage.getItem(KEY)}catch{return null}};
 /* 暗号化した1つのファイルを読み、合言葉で開いて、中身を cache に入れる。pack.mjs が入口（index.html）と app.js にうめこむ */
 const unpack=async(url,size,pass,cache,step=()=>{})=>{
@@ -22,7 +22,7 @@ const limit=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error(
 async function open_(pass){
  if(!('serviceWorker'in navigator))throw Error('この画面では開けません。Safari か Chrome で開いてください。');
  const sw=navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready);sw.catch(()=>{});
- await unpack('game.bin?'+V,1607370,pass,'hoshi-app-'+V,x=>{$('p').value=x;say(x<1?`庭を運んでいます… ${Math.round(x*100)}%`:'もうすぐひらきます…')});
+ await unpack('game.bin?'+V,1607399,pass,'hoshi-app-'+V,x=>{$('p').value=x;say(x<1?`庭を運んでいます… ${Math.round(x*100)}%`:'もうすぐひらきます…')});
  await limit(sw,25000);try{localStorage.setItem(KEY,pass)}catch{}location.replace('./')}
 async function go(p,auto){$('k').value=p;document.body.classList.toggle('auto',!!auto);document.body.classList.add('load');$('b').disabled=true;$('p').value=0;say('庭を運んでいます…');try{await open_(p)}catch(e){document.body.classList.remove('load');if(e.bad){document.body.classList.remove('auto');try{localStorage.removeItem(KEY)}catch{}}say(e.message||'開けませんでした。もう一度おしてください。');$('b').disabled=false;$('b').textContent=e.bad?'ひらく':'もう一度'}}
 $('f').addEventListener('submit',e=>{e.preventDefault();norm($('k').value)?go($('k').value):say('合言葉を入れてください。')});
