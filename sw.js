@@ -1,6 +1,6 @@
 // 合言葉の画面と暗号化した中身を hoshi-shell-版 に、開いたあとのゲームを hoshi-app-版 に入れる。
 // 同じ住所（github.io）に別のゲームもあるので、hoshi- で始まるものだけを扱う。
-const V='99f2a36cbb',S='hoshi-shell-'+V,A='hoshi-app-'+V,F=['index.html','game.bin','manifest.webmanifest','gate.jpg','icons/180.png','icons/192.png','icons/512.png'];
+const V='fe5ded301e',S='hoshi-shell-'+V,A='hoshi-app-'+V,F=['index.html','game.bin','manifest.webmanifest','gate.jpg','icons/180.png','icons/192.png','icons/512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(S).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{const old=(await caches.keys()).filter(k=>k.startsWith('hoshi-shell-')&&k!==S);await Promise.all(old.map(k=>caches.delete(k)));await self.clients.claim();if(old.length)for(const c of await self.clients.matchAll())c.postMessage('hoshi-new')})()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;

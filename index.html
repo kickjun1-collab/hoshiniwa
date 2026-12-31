@@ -5,7 +5,7 @@
 <style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;align-content:end;background:#020308 url(gate.jpg) center/cover no-repeat;color:#f3ead8;font:16px/1.7 "Hiragino Mincho ProN","Yu Mincho",serif}main{background:linear-gradient(#02030800,#020308e0 90px);padding:110px 28px calc(env(safe-area-inset-bottom,0px) + 40px)}form{max-width:420px;margin:auto;display:grid;gap:14px}p{margin:0}input,button{font:inherit;font-size:18px;min-height:52px;border-radius:2px;border:1px solid #f3ead855;padding:0 16px;width:100%}input{background:#0a0d1acc;color:#f3ead8}button{background:#f3ead8;color:#0a0d1a}button:disabled{opacity:.6}#m{min-height:1.7em;font-size:15px;color:#e8c27a}.auto input,.auto button,.auto .ask{display:none}</style></head><body>
 <main><form id="f"><p class="ask">合言葉を入れてください。最初の1回だけです。</p><input id="k" aria-label="合言葉" placeholder="合言葉" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"><button id="b">ひらく</button><p id="m" role="status"></p></form></main>
 <script>{
-const V='99f2a36cbb',KEY='hoshi.pass',$=i=>document.getElementById(i),say=t=>$('m').textContent=t,norm=s=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'');
+const V='fe5ded301e',KEY='hoshi.pass',$=i=>document.getElementById(i),say=t=>$('m').textContent=t,norm=s=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'');
 const get=()=>{try{return localStorage.getItem(KEY)}catch{return null}},base=location.href.split(/[?#]/)[0].replace(/[^/]*$/,'');
 async function open_(pass){
  if(!('serviceWorker'in navigator))throw Error('この画面では開けません。Safari か Chrome で開いてください。');
